@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 蓝色圆形背景 -->
+    <path
+        android:fillColor="#2196F3"
+        android:pathData="M54,54m-42,0a42,42 0,1 1,84 0a42,42 0,1 1,-84 0" />
+
+    <!-- 链接图标 -->
+    <group
+        android:translateX="27"
+        android:translateY="27"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+
+        <!-- 小方块（代表目标应用） -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M8,20h24v24h-24z" />
+
+        <!-- 箭头指向外部 -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M20,32 L38,14" />
+
+        <!-- 箭头头部 -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M32,14 L44,14 L44,26 L38,20 L38,14 Z" />
+    </group>
+
+</vector>

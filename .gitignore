@@ -1,0 +1,23 @@
+# Gradle files
+.gradle/
+build/
+
+# Local configuration
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+# Kotlin
+.kotlin/
+
+# APK and AAR
+*.apk
+*.aar
+
+# Logs
+*.log
