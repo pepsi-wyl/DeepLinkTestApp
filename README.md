@@ -1,91 +1,154 @@
 # DeepLink Test App
 
-一个 Android 测试应用，用于测试 Deep Link 连续触发场景。
+[![Platform](https://img.shields.io/badge/Platform-Android-green.svg)](https://www.android.com)
+[![MinSDK](https://img.shields.io/badge/minSDK-24-orange.svg)](https://developer.android.com/about/versions/android-7.0)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.0-blue.svg)](https://kotlinlang.org)
 
-## 功能
+一个用于测试 Android Deep Link 连续触发场景的开发调试工具。
 
-- **Tab 切换界面** - ViewPager2 + TabLayout，支持多个目标配置
-- **预设配置** - reeleasy、palmbox 两个预设 Tab
-- **自定义输入** - 支持手动输入 Deep Link、包名、Activity
-- **可配置触发** - 自定义触发次数和间隔时间
-- **两种触发方式**：
-  - 方式1: Intent.ACTION_VIEW - 模拟浏览器行为
-  - 方式2: 直接 Intent - 直接指定目标 Activity 和包名
-- **实时日志** - 界面显示触发日志，所有 Tab 共用
+## 背景
 
-## 界面结构
+在实际开发中，有时需要测试同一 Deep Link 在短时间内多次触发的情况，例如：
+- 验证应用的防重复处理逻辑
+- 测试 Activity 的启动模式行为
+- 模拟用户快速点击场景
+
+本工具提供了便捷的界面来配置和触发 Deep Link，支持自定义次数和间隔。
+
+## 功能特性
+
+| 特性 | 说明 |
+|------|------|
+| 多目标配置 | 支持 reeleasy、palmbox 预设，以及完全自定义 |
+| 可编辑配置 | Deep Link、包名、Activity 均可实时编辑 |
+| 自定义触发 | 可设置触发次数（默认 2）和间隔（默认 300ms） |
+| 双触发方式 | Intent.ACTION_VIEW（浏览器行为）和直接 Intent |
+| 实时日志 | 所有触发结果实时显示在界面底部 |
+
+## 界面预览
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  [reeleasy]  │  [palmbox]  │  [自定义]     ← Tab    │
+│        Deep Link 测试工具（标题居中）                │
 ├─────────────────────────────────────────────────────┤
-│              配置信息 / 输入框                       │
-│              触发次数 / 触发间隔                      │
-│              方式1 / 方式2 按钮                      │
+│  [reeleasy]  │  [palmbox]  │  [自定义]    ← Tab    │
 ├─────────────────────────────────────────────────────┤
-│              日志区域（共用）                        │
+│  目标包名:    [可编辑输入框]                        │
+│  Deep Link:   [可编辑输入框]                        │
+│  Activity:    [可编辑输入框]                        │
+│  触发次数:    [2]                                   │
+│  触发间隔:    [300] ms                              │
+│                                                     │
+│  [方式1: Intent.ACTION_VIEW]   ← 绿色按钮          │
+│  [方式2: 直接 Intent]           ← 蓝色按钮          │
+├─────────────────────────────────────────────────────┤
+│  日志输出                        [清空]             │
+│  ─────────────────────────────                      │
+│  [时间戳] App 已启动                                │
+│  [时间戳] 次数: 2, 间隔: 300 ms                     │
+│  [时间戳] 方式1 第1次触发成功                       │
+│  ...                                                │
 └─────────────────────────────────────────────────────┘
 ```
 
-## 构建
+## 快速开始
+
+### 构建
 
 ```bash
+git clone https://github.com/pepsi-wyl/DeepLinkTestApp.git
+cd DeepLinkTestApp
 ./gradlew assembleDebug
 ```
 
-## 安装
+### 安装
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 使用方法
+### 使用步骤
 
-1. 安装此测试应用到测试设备
-2. 安装目标应用（reeleasy 或 palmbox）
-3. 打开 DeepLink Test App
-4. 选择 Tab（reeleasy / palmbox / 自定义）
-5. 设置触发次数和间隔（默认 2 次，300ms）
-6. 点击"方式1"或"方式2"按钮进行测试
-7. 观察界面日志和目标应用行为
+1. 安装本应用到测试设备
+2. 安装目标应用（如 reeleasy、palmbox）
+3. 选择对应 Tab 或使用自定义配置
+4. 编辑配置参数（可选）
+5. 设置触发次数和间隔
+6. 点击触发按钮
+7. 观察日志输出和目标应用行为
 
-## 预设 Deep Link
+## 预设配置
 
-| 目标 | Deep Link |
-|------|-----------|
-| reeleasy | `reeleasy://reeleasy?page=ShortPlay&playId=1001082&referrer=utm_source%3Dtiktok` |
-| palmbox | `palmbox://palmbox?page=ShortPlay&playId=1001082&referrer=utm_source%3Dtiktok` |
+| Tab | Package | Deep Link |
+|-----|---------|-----------|
+| reeleasy | `com.worklife.reeleasy` | `reeleasy://reeleasy?page=ShortPlay&playId=1001082...` |
+| palmbox | `com.yunpoly.palmbox` | `palmbox://palmbox?page=ShortPlay&playId=1001082...` |
 
-## 查看日志
+预设配置均可编辑，方便临时修改测试。
 
-```bash
-adb logcat | grep -E "DeepLinkTest"
+## 触发方式说明
+
+### 方式1: Intent.ACTION_VIEW
+
+模拟浏览器或外部应用打开链接的行为：
+```kotlin
+Intent(Intent.ACTION_VIEW, Uri.parse(deepLink))
+    .addCategory(Intent.CATEGORY_BROWSABLE)
+```
+
+### 方式2: 直接 Intent
+
+直接指定目标 Activity，绕过系统解析：
+```kotlin
+Intent().apply {
+    data = Uri.parse(deepLink)
+    setClassName(packageName, activityName)
+}
 ```
 
 ## 项目结构
 
 ```
-com.deeplinktest/
+app/src/main/java/com.deeplinktest/
 ├── contract/
-│   └── DeepLinkTrigger.kt      # Fragment 与 Activity 通信接口
+│   └── DeepLinkTrigger.kt       # 通信接口
 ├── model/
-│   └── TargetConfig.kt         # 配置数据模型
-├── ui/
-│   ├── MainActivity.kt         # 主 Activity
-│   ├── adapter/
-│   │   └── TargetPagerAdapter.kt  # ViewPager Adapter
-│   └── fragment/
-│       ├── PresetFragment.kt   # 预设配置基类
-│       ├── ReeleasyFragment.kt # reeleasy Tab
-│       ├── PalmboxFragment.kt  # palmbox Tab
-│       └── CustomFragment.kt   # 自定义 Tab
+│   └── TargetConfig.kt          # 数据模型
+└── ui/
+    ├── MainActivity.kt          # 主界面
+    ├── adapter/
+    │   └── TargetPagerAdapter.kt
+    └── fragment/
+        ├── PresetFragment.kt    # 预设基类
+        ├── ReeleasyFragment.kt
+        ├── PalmboxFragment.kt
+        └── CustomFragment.kt    # 自定义配置
 ```
 
 ## 技术栈
 
-- minSdk: 24
-- targetSdk: 35
-- Kotlin: 2.1.0
-- ViewBinding
-- ViewPager2 + TabLayout
-- Coroutines
+| 技术 | 版本 |
+|------|------|
+| Kotlin | 2.1.0 |
+| minSdk | 24 (Android 7.0) |
+| targetSdk | 35 (Android 15) |
+| ViewBinding | ✓ |
+| ViewPager2 | 1.1.0 |
+| Material Components | 1.12.0 |
+| Coroutines | ✓ |
+
+## 日志查看
+
+```bash
+# 界面日志（应用内实时显示）
+# Logcat 日志
+adb logcat | grep "DeepLinkTest"
+```
+
+## License
+
+MIT License - 自由使用和修改
+
+## Author
+
+[@pepsi-wyl](https://github.com/pepsi-wyl)
